@@ -1501,7 +1501,26 @@ if (typeof document !== "undefined") {
       example: "Five marks: 4, 7, 9, 12, 8. Find the mean.",
       steps: [
         { label: "Step 1 — mean", keys: ["(", "4", "+", "7", "+", "9", "+", "1", "2", "+", "8", ")", "÷", "5", "="], expr: "(4+7+9+12+8)÷5", answer: "8", sms: "(4+7+9+12+8)/5 = 8  (8/1)" }
-      ] }
+      ] },
+    { id: "cows-chickens", group: "Fun puzzles", title: "Cows and chickens (heads and legs)",
+     formula: "Cows = (legs − 2 × heads) ÷ 2  |  Chickens = heads − cows",
+     meaning: "Count heads first, then legs. A chicken has 2 legs and a cow has 4 legs. Every animal has at least 2 legs, so take 2 legs off each head first — the legs left over belong to cows, 2 extra legs each.",
+     example: "10 animals have 28 legs altogether. How many cows and how many chickens?",
+     tip: "Work out the cows first, then the chickens are just what is left.",
+     steps: [
+       { label: "Step 1 — cows = (legs − 2 × heads) ÷ 2", keys: ["(", "2", "8", "−", "2", "×", "1", "0", ")", "÷", "2", "="], expr: "(28−2×10)÷2", answer: "4", sms: "(28-2*10)/2 = 4  (4/1)", },
+       { label: "Step 2 — chickens = heads − cows", keys: ["1", "0", "−", "4", "="], expr: "10−4", answer: "6", sms: "10-4 = 6  (6/1)", }
+       ] },
+    { id: "sibling-age", group: "Fun puzzles", title: "Sibling age gap",
+     formula: "Age gap = older − younger  |  it never changes",
+     meaning: "The age gap between two people never changes — both of them get one year older every year. When the older one is twice as old as the younger one, the younger one's age is exactly the gap.",
+     example: "Tom is 12 and his sister is 4. In how many years will Tom be twice as old as his sister?",
+     tip: "First find the gap. That gap is also the sister's age on the day Tom is twice as old as her.",
+     steps: [
+       { label: "Step 1 — age gap now", keys: ["1", "2", "−", "4", "="], expr: "12−4", answer: "8", sms: "12-4 = 8  (8/1)", },
+       { label: "Step 2 — years to wait = gap − sister's age now", keys: ["8", "−", "4", "="], expr: "8−4", answer: "4", sms: "8-4 = 4  (4/1)", },
+       { label: "Step 3 — check: in 4 years Tom is 16 and his sister is 8", keys: ["1", "6", "÷", "8", "="], expr: "16÷8", answer: "2", sms: "16/8 = 2  (2/1)", }
+       ] }
   ];
 
   var pickEl = document.getElementById("calcFormulaPick");
