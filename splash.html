@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6c6d9">
+<title>BCM2 Xtra</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #f6c6d9;
+    color: #333;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+  }
+  img.logo { width: 120px; height: 120px; border-radius: 24px; }
+  h1 { font-size: 28px; margin: 18px 0 6px; }
+  p.sub { margin: 0 0 22px; color: #555; }
+  .spin {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 4px solid rgba(0,0,0,.15); border-top-color: #333;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #status { margin-top: 16px; color: #555; }
+  #fallback { display: none; margin-top: 8px; }
+  #fallback p { margin: 0 0 14px; }
+  #fallback button {
+    font: inherit; font-size: 18px; padding: 12px 22px;
+    border: 2px solid #333; border-radius: 12px;
+    background: #fff; color: #333; cursor: pointer;
+  }
+  #fallback button:active { background: #eee; }
+  #count { margin-top: 12px; color: #555; }
+</style>
+</head>
+<body>
+  <img class="logo" src="icon-192.png" alt="BCM2 logo" onerror="this.style.display='none'">
+  <h1>BCM2 Xtra</h1>
+  <p class="sub">Ask by text, plus Kaomoji &amp; Lyrics</p>
+  <div class="spin" id="spinner" aria-hidden="true"></div>
+  <p id="status">Loading the latest version&hellip;</p>
+  <div id="fallback">
+    <p>Couldn&rsquo;t reach the latest version.<br>Open the saved offline version instead?</p>
+    <button id="offlineBtn" type="button">Open offline version</button>
+    <p id="count"></p>
+  </div>
+<script>
+(function () {
+  // Probe deadline is just under the service worker's 3000 ms race, so on a
+  // dead connection this page's fallback (button + auto-jump to the saved
+  // copy) takes over instead of the worker serving the cached page and
+  // starting a second wait.
+  var PROBE_MS = 2500;
+  var AUTO_JUMP_MS = 3000;
+  var MAIN = './index.html';
+  var OFFLINE = './index.html?offline=1';
+  var statusEl = document.getElementById('status');
+  var spinner = document.getElementById('spinner');
+  var fallback = document.getElementById('fallback');
+  var countEl = document.getElementById('count');
+  var btn = document.getElementById('offlineBtn');
+  var jumped = false;
+
+  function go(url) {
+    if (jumped) return;
+    jumped = true;
+    window.location.replace(url);
+  }
+
+  // Try the latest version, with a hard deadline. This timeout lives in this
+  // page's own script, which is already running, so it fires even on a cold
+  // launch when the service worker is not up yet.
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, PROBE_MS);
+  var opts = { cache: 'no-cache' };
+  if (ctrl) opts.signal = ctrl.signal;
+  fetch(MAIN, opts).then(function (res) {
+    clearTimeout(timer);
+    if (res && res.ok) { go(MAIN); return; }
+    showFallback();
+  }).catch(function () {
+    clearTimeout(timer);
+    showFallback();
+  });
+
+  // Fallback: offer the saved offline version by hand, and auto-open it
+  // after 3 seconds with no input (double safety).
+  function showFallback() {
+    spinner.style.display = 'none';
+    statusEl.textContent = 'No data right now \u2014 texts still work.';
+    fallback.style.display = 'block';
+    var left = Math.round(AUTO_JUMP_MS / 1000);
+    countEl.textContent = 'Opening the saved offline version in ' + left + '\u2026';
+    var iv = setInterval(function () {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(iv);
+        go(OFFLINE);
+        return;
+      }
+      countEl.textContent = 'Opening the saved offline version in ' + left + '\u2026';
+    }, 1000);
+    btn.addEventListener('click', function () {
+      clearInterval(iv);
+      go(OFFLINE);
+    });
+  }
+})();
+</script>
+</body>
+</html>
