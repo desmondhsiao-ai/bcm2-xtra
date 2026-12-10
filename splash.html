@@ -74,6 +74,31 @@
     window.location.replace(url);
   }
 
+  // Open the saved offline version. First try to render the copy already on
+  // this device, straight from the cache — no network, no service worker, so
+  // it works even when a navigation would hang on dead data. Only if there is
+  // no saved copy do we navigate and let the worker or the network try.
+  async function goOffline() {
+    if (jumped) return;
+    jumped = true;
+    statusEl.textContent = 'Opening the saved offline version\u2026';
+    try {
+      if ('caches' in window) {
+        var res = await caches.match('./index.html', { ignoreSearch: true });
+        if (res) {
+          var html = await res.text();
+          if (html && html.indexOf('<html') >= 0) {
+            document.open();
+            document.write(html);
+            document.close();
+            return;
+          }
+        }
+      }
+    } catch (e) { /* fall through to the navigation */ }
+    window.location.replace(OFFLINE);
+  }
+
   // Try the latest version, with a hard deadline. This timeout lives in this
   // page's own script, which is already running, so it fires even on a cold
   // launch when the service worker is not up yet.
@@ -102,14 +127,14 @@
       left -= 1;
       if (left <= 0) {
         clearInterval(iv);
-        go(OFFLINE);
+        goOffline();
         return;
       }
       countEl.textContent = 'Opening the saved offline version in ' + left + '\u2026';
     }, 1000);
     btn.addEventListener('click', function () {
       clearInterval(iv);
-      go(OFFLINE);
+      goOffline();
     });
   }
 })();
