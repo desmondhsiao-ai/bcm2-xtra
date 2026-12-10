@@ -4,7 +4,7 @@
 // the network fetch hangs instead of failing, so after 3s we serve the saved copy
 // straight away instead of waiting on air. The network still finishes in the
 // background and refreshes the saved copy for next time.
-const CACHE = 'bcm2-xtra-v3';
+const CACHE = 'bcm2-xtra-v4';
 const TIMEOUT_MS = 3000;
 const ASSETS = ['./', './index.html', './splash.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
